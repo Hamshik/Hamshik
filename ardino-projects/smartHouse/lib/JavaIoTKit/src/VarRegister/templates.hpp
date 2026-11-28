@@ -68,27 +68,7 @@ _T class Value {
     set(std::move(val));
     return *this;
   }
-
-  Value& operator+=(const T& val) {
-    item += val;
-    return *this;
-  }
-  Value& operator-=(const T& val) {
-    item -= val;
-    return *this;
-  }
-  Value& operator*=(const T& val) {
-    item *= val;
-    return *this;
-  }
-  Value& operator/=(const T& val) {
-    item /= val;
-    return *this;
-  }
-  Value& operator%=(const T& val) {
-    item %= val;
-    return *this;
-  }
+  
   Value& operator++() {
     ++item;
     return *this;

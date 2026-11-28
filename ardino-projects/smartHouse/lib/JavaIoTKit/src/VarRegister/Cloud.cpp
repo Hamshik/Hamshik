@@ -88,6 +88,10 @@ JsonDocument CloudHandler::dispatchReq(JsonDocument& json) {
         JsonObject obj = vars[name].to<JsonObject>();
         obj["Permissions"] = variable->permissionMod();
         obj["datatypes"]   = variable->type();
+        
+        JsonObject range = obj["range"].to<JsonObject>();
+        range["min"] = variable->rangeMin();
+        range["max"] = variable->rangeMax();
       }
       return response;
     }

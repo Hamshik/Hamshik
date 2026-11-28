@@ -100,7 +100,8 @@ public class CodeRunner extends Controller {
         stopInterpreter();
         final AtomicBoolean isErr = new AtomicBoolean(false);
         final String slicedPath = Path.of(path).getParent().toString();
-        final String tmpFileSrc = System.getProperty("java.io.tmpdir") + "/smarthouse" + path.substring(path.lastIndexOf("/"));
+        final String tmpFileSrc = Paths.get(System.getProperty("java.io.tmpdir"), "smarthouse",
+                Path.of(path).getFileName().toString()).toString();
         Path dir = Paths.get(System.getProperty("java.io.tmpdir"), "smarthouse", "include");
         Files.createDirectories(dir);
         dumpCloudVars(dir);
@@ -172,11 +173,12 @@ public class CodeRunner extends Controller {
                 var initValStr = DeviceMngCtrl.getVal(var.type(), val);
                 if (initValStr == null)
                     return;
+                String safeVarName = varName.trim().replace(' ', '_');
                 String varDef;
                 if (var.permission() == Permissions.RO)
-                    varDef = String.format("var %s %s = %s;\n", typeStr, varName, initValStr);
+                    varDef = String.format("var %s %s = %s;\n", typeStr, safeVarName, initValStr);
                 else
-                    varDef = String.format("var mut %s %s = %s;\n", typeStr, varName, initValStr);
+                    varDef = String.format("var mut %s %s = %s;\n", typeStr, safeVarName, initValStr);
                 
                 try {
                     Files.writeString(dir.resolve("cloudVars.sa"), varDef, java.nio.file.StandardOpenOption.APPEND);

@@ -14,13 +14,13 @@
     -fx-background-color: transparent;
     -fx-background-radius: 8;
     -fx-padding: 9 11;
-    -fx-text-fill: #67a2b5;
+    -fx-text-fill: #425b63;
     -fx-font-family: "JetBrains Mono", "Consolas", monospace;
     -fx-font-size: 12px;
 }
 
 .auto-complete-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:hover,
 .auto-complete-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected {
-    -fx-background-color: #34a3a3;
-    -fx-text-fill: #eff4f4;
+    -fx-background-color: #e4f5f4;
+    -fx-text-fill: #006d74;
 }

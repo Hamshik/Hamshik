@@ -65,6 +65,8 @@ public class FileMngCtrl extends Controller {
         uploadButton.setDisable(true);
         statusLabel.setText("Uploading firmware...");
         uploadTask.setOnSucceeded(event -> {
+            if (FXMLPipeline.deviceMngCtrl != null)
+                FXMLPipeline.deviceMngCtrl.disconnectForFirmwareRestart();
             statusLabel.setText("Firmware uploaded successfully: " + uploadTask.getValue() + ".");
             uploadButton.setDisable(false);
         });

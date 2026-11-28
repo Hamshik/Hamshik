@@ -76,6 +76,14 @@ public class DeviceMngCtrl extends Controller {
         Esp32WebSocketClient.disconnect();
     }
 
+    /** Disconnects the dashboard after OTA succeeds because the ESP32 is rebooting. */
+    public void disconnectForFirmwareRestart() {
+        Esp32WebSocketClient.disconnect();
+        if (wifiDisplayer != null) wifiDisplayer.disconnect();
+        activeDevice = null;
+        statusLabel.setText("Disconnected. ESP32 is restarting after the firmware update.");
+    }
+
     @FXML
     public void wifiShow() {
         wifiDisplayer.show();
@@ -196,9 +204,22 @@ public class DeviceMngCtrl extends Controller {
                 continue;
 
             var ty = Type.values()[typeIdx];
+            Double rangeMin = null;
+            Double rangeMax = null;
+            var rangeEl = valObj.get("range");
+            if (rangeEl != null && rangeEl.isJsonObject()) {
+                var range = rangeEl.getAsJsonObject();
+                if (range.has("min") && range.has("max")
+                        && range.get("min").isJsonPrimitive() && range.get("max").isJsonPrimitive()
+                        && range.get("min").getAsJsonPrimitive().isNumber()
+                        && range.get("max").getAsJsonPrimitive().isNumber()) {
+                    rangeMin = range.get("min").getAsDouble();
+                    rangeMax = range.get("max").getAsDouble();
+                }
+            }
             names.add(new Variable(variable.getKey(),
                     ty,
-                    Permissions.values()[permIdx]));
+                    Permissions.values()[permIdx], rangeMin, rangeMax));
         }
 
         return names;

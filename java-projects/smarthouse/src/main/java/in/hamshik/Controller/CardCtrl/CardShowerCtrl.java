@@ -18,27 +18,27 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.event.ActionEvent;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ProgressIndicator;
-import javafx.scene.control.TextField;
+import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
 
 public class CardShowerCtrl {
 
     @FXML private VBox cardRoot;
     @FXML private Label varNameLabel, 
-        sensorNameLabel, percentageLabel, 
+        sensorNameLabel, 
         readingLabel, valueLabel, permissionLabel;
-    @FXML private ProgressIndicator percentageIndicator;
+    @FXML private Slider valueSlider;
     @FXML private Button editBtn, deleteBtn;
-    @FXML private TextField setterField;
     @FXML private ToggleButton toggleBtn;
 
     private DeviceInfo info;
+    private boolean sliderWritable;
+    private boolean sliderTrackUpdatePending;
     private Consumer<CardShowerCtrl> onDelete;
     private Consumer<CardShowerCtrl> onEdit;
 
@@ -51,20 +51,17 @@ public class CardShowerCtrl {
         // 1. Unidirectional binding: UI label updates automatically with displayValue
         valueLabel.textProperty().bind(displayValue);
 
-        // 2. Change listener: whenever numericValue changes, recalculate range percentage
+        // Keep the slider in sync with readings received from the device.
         numericValue.addListener((obs, oldVal, newVal) -> {
             if (info == null) return;
-            double val = newVal.doubleValue();
-            int min = info.range().from();
-            int max = info.range().to();
-            double progress = 0.0;
-            if (max > min) {
-                progress = Math.max(0.0, Math.min(1.0, (val - min) / (double) (max - min)));
-            } else if (min > max) {
-                progress = Math.max(0.0, Math.min(1.0, (min - val) / (double) (min - max)));
-            }
-            percentageIndicator.setProgress(progress);
-            percentageLabel.setText(String.format("%.0f%%", progress * 100.0));
+            valueSlider.setValue(newVal.doubleValue());
+        });
+        valueSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (info == null) return;
+            double value = newVal.doubleValue();
+            displayValue.set(info.var().type() == VarHelpers.Type.INT
+                    ? Long.toString(Math.round(value)) : String.format("%.2f", value));
+            requestSliderTrackUpdate();
         });
     }
 
@@ -76,28 +73,42 @@ public class CardShowerCtrl {
         permissionLabel.setText("ACCESS  " + info.var().permission());
 
         boolean isBool = info.var().type() == VarHelpers.Type.BOOL;
+        boolean isNumeric = info.var().type() == VarHelpers.Type.INT || info.var().type() == VarHelpers.Type.FLOAT;
+        boolean isString = info.var().type() == VarHelpers.Type.STRING;
+        valueLabel.setManaged(isNumeric || isString);
+        valueLabel.setVisible(isNumeric || isString);
+        valueSlider.setMin(Math.min(info.range().from(), info.range().to()));
+        valueSlider.setMax(Math.max(info.range().from(), info.range().to()));
+        valueSlider.setBlockIncrement(info.var().type() == VarHelpers.Type.INT ? 1.0 : 0.1);
+        valueSlider.setMajorTickUnit(info.var().type() == VarHelpers.Type.INT
+                ? 1.0 : Math.max(0.1, (valueSlider.getMax() - valueSlider.getMin()) / 4.0));
+        // Keep the thumb continuous while dragging; integer values are rounded on display/write.
+        valueSlider.setSnapToTicks(false);
+        valueSlider.setDisable(info.var().permission() == VarHelpers.Permissions.RO);
+        toggleBtn.setDisable(info.var().permission() == VarHelpers.Permissions.RO);
+        sliderWritable = info.var().permission() != VarHelpers.Permissions.RO;
 
         switch (info.var().permission()) {
             case RW -> {
                 if (isBool) 
                     FXMLPipeline.setManagedVisibleTo(true, toggleBtn);
-                else 
-                    FXMLPipeline.setManagedVisibleTo(true, percentageIndicator, percentageLabel, setterField);
+                else if (isNumeric)
+                    FXMLPipeline.setManagedVisibleTo(true, valueSlider);
             }
             case RO -> {
                 if (isBool) {
                     FXMLPipeline.setManagedVisibleTo(true, toggleBtn);
                     toggleBtn.setDisable(true);
-                } else 
-                    FXMLPipeline.setManagedVisibleTo(true, percentageIndicator, percentageLabel);
+                } else if (isNumeric)
+                    FXMLPipeline.setManagedVisibleTo(true, valueSlider);
             }
             
             case WO -> {
                 if (isBool) 
                     // BOOL + WO: toggle only for writing
                     FXMLPipeline.setManagedVisibleTo(true, toggleBtn);
-                else 
-                    FXMLPipeline.setManagedVisibleTo(true, setterField);
+                else if (isNumeric)
+                    FXMLPipeline.setManagedVisibleTo(true, valueSlider);
             }
         }
         updateValue(toDstTy(info.var().type(),
@@ -106,6 +117,33 @@ public class CardShowerCtrl {
                     CloudRequest.createGetVarJson(info.var().name()).toString()))
             )
         );
+        requestSliderTrackUpdate();
+    }
+
+    private void requestSliderTrackUpdate() {
+        if (sliderTrackUpdatePending) return;
+        sliderTrackUpdatePending = true;
+        Platform.runLater(() -> {
+            sliderTrackUpdatePending = false;
+            updateSliderTrack();
+        });
+    }
+
+    private void updateSliderTrack() {
+        if (valueSlider == null) return;
+        var track = valueSlider.lookup(".track");
+        if (track == null) return;
+        if (!sliderWritable) {
+            track.setStyle("");
+            return;
+        }
+        double min = valueSlider.getMin();
+        double max = valueSlider.getMax();
+        double percent = max > min ? (valueSlider.getValue() - min) / (max - min) * 100.0 : 100.0;
+        percent = Math.max(0.0, Math.min(100.0, percent));
+        track.setStyle(String.format(
+                "-fx-background-color: linear-gradient(to right, #00a9a5 0%%, #00a9a5 %.2f%%, #dce9e9 %.2f%%, #dce9e9 100%%);",
+                percent, percent));
     }
 
     public void updateValue(JsonElement element) {
@@ -198,51 +236,44 @@ public class CardShowerCtrl {
         return displayValue;
     }
 
-    @FXML void atEnter(KeyEvent e) {
-        switch(e.getCode()){
-            case ENTER -> WifiSender.sendDataToESP32(info.device(), 
-                CloudRequest.createSetVarJson(info.var().name(), toDstTy(info.var().type(), setterField.getText())).toString());
-            default -> {}
-        }
+    @FXML private void handleSliderCommit() {
+        if (info == null || info.var().permission() == VarHelpers.Permissions.RO) return;
+        double value = valueSlider.getValue();
+        JsonPrimitive jsonValue = info.var().type() == VarHelpers.Type.INT
+                ? new JsonPrimitive(Math.round(value)) : new JsonPrimitive(value);
+        WifiSender.sendDataToESP32(info.device(),
+                CloudRequest.createSetVarJson(info.var().name(), jsonValue).toString());
     }
 
     public JsonPrimitive toDstTy(VarHelpers.Type type, String val){
         switch (type) {
             case BOOL -> {
                 if(val.equalsIgnoreCase("on") || val.equals("1") || val.equalsIgnoreCase("true")){
-                    FXMLPipeline.showError(null, false, null, setterField);
                     return new JsonPrimitive(true);
                 }
                 else if(val.equalsIgnoreCase("off") || val.equals("0") || val.equalsIgnoreCase("false")){
-                    FXMLPipeline.showError(null, false, null, setterField);
                     return new JsonPrimitive(false);
                 }
-                else {
-                    FXMLPipeline.showError("Type mismatch, Pls enter vaild input", true, percentageLabel, setterField);
-                    return null;
-                }
+                else return null;
             }
 
             case INT -> {
                 try {
                     BigInteger intVal = new BigInteger(val);
-                    FXMLPipeline.showError(null, false, null, setterField);
                     return new JsonPrimitive(intVal);
                 } catch(NumberFormatException _){
-                    FXMLPipeline.showError("Type mismatch, Pls enter the vaild number", true, percentageLabel, setterField);
                     return null;
                 }
             }
             case FLOAT -> {
                 try {
                     BigDecimal fVal = new BigDecimal(val);
-                    FXMLPipeline.showError(null, false, null, setterField);
                     return new JsonPrimitive(fVal);
                 } catch(NumberFormatException _){
-                    FXMLPipeline.showError("Type mismatch, Pls enter the vaild number", true, percentageLabel, setterField);
                     return null;
                 }
             }
+            case STRING -> new JsonPrimitive(val);
             default -> {}
         }
         return null;

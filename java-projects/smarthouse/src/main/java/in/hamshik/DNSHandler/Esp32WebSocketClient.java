@@ -24,7 +24,8 @@ import java.util.function.Consumer;
 
 public class Esp32WebSocketClient extends WebSocketClient {
 
-    private static final int CONNECTION_LOST_TIMEOUT_SECONDS = 5_000;
+    // This API uses seconds. A large value here delays detection when the ESP32 powers off.
+    private static final int CONNECTION_LOST_TIMEOUT_SECONDS = 5;
 
     public interface DeviceListener {
         void onDisconnectedCallback();

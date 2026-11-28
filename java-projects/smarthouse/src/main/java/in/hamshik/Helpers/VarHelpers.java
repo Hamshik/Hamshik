@@ -24,5 +24,12 @@ public class VarHelpers {
         }
     }
 
-    public record Variable(String name, Type type, Permissions permission) {}
+    /** Numeric slider limits supplied by the ESP32, or null when unavailable. */
+    public record Variable(String name, Type type, Permissions permission, Double rangeMin, Double rangeMax) {
+        public boolean hasRange() {
+            return rangeMin != null && rangeMax != null
+                    && Double.isFinite(rangeMin) && Double.isFinite(rangeMax)
+                    && !rangeMin.equals(rangeMax);
+        }
+    }
 }

@@ -64,31 +64,6 @@
                </children>
             </VBox>
 
-            <!-- Range -->
-            <VBox prefHeight="60.0" prefWidth="331.0">
-               <children>
-                  <Label styleClass="field-label" text="Range" />
-                  <HBox prefHeight="35.0" prefWidth="331.0" VBox.vgrow="SOMETIMES">
-                     <children>
-                        <TextField fx:id="rangeFrom" prefHeight="33.0" prefWidth="131.0" promptText="From" styleClass="field-input" HBox.hgrow="SOMETIMES">
-                           <HBox.margin>
-                              <Insets />
-                           </HBox.margin>
-                           <padding>
-                              <Insets right="2.0" />
-                           </padding>
-                        </TextField>
-                        <TextField fx:id="rangeTo" prefHeight="33.0" prefWidth="157.0" promptText="To" styleClass="field-input" HBox.hgrow="SOMETIMES">
-                           <HBox.margin>
-                              <Insets left="10.0" />
-                           </HBox.margin></TextField>
-                     </children>
-                     <VBox.margin>
-                        <Insets />
-                     </VBox.margin>
-                  </HBox>
-               </children>
-            </VBox>
          </children>
          <VBox.margin>
             <Insets top="20.0" />

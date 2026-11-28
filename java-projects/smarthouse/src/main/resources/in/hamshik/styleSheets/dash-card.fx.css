@@ -74,6 +74,63 @@
     -fx-text-fill: #7a8891;
 }
 
+/* ---------------- Variable reading card ---------------- */
+.variable-card {
+    -fx-padding: 16px;
+    -fx-spacing: 12px;
+}
+
+.reading-caption {
+    -fx-text-fill: #85939b;
+    -fx-font-size: 10px;
+    -fx-letter-spacing: 0.8px;
+}
+
+.reading-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #102027;
+}
+
+.value-slider {
+    -fx-padding: 7px 0 3px 0;
+    -fx-cursor: hand;
+}
+
+.value-slider .track {
+    -fx-background-color: #dce9e9;
+    -fx-background-radius: 5px;
+    -fx-pref-height: 6px;
+}
+
+.value-slider .thumb {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 50em;
+    -fx-border-color: #00878f;
+    -fx-border-radius: 50em;
+    -fx-border-width: 3px;
+    -fx-pref-width: 16px;
+    -fx-pref-height: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 135, 143, 0.22), 5, 0, 0, 1);
+}
+
+.value-slider:focused .thumb {
+    -fx-border-color: #00a9a5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 169, 165, 0.36), 8, 0, 0, 1);
+}
+
+.value-slider:disabled {
+    -fx-opacity: 0.75;
+}
+
+.access-label {
+    -fx-background-color: #f1f8f8;
+    -fx-background-radius: 20px;
+    -fx-padding: 5px 9px;
+    -fx-font-size: 10px;
+    -fx-text-fill: #52777a;
+}
+
 /* ---------------- Combo box ---------------- */
 .card-combo {
     -fx-background-color: #f7f9fa;
@@ -151,13 +208,22 @@
     -fx-border-radius: 10 10 10 10;
     -fx-border-width: 1 1 1 1;
     -fx-text-fill: #102027;
+    -fx-prompt-text-fill: #91a2a8;
     -fx-font-family: "JetBrains Mono", "Consolas", monospace;
     -fx-font-size: 13px;
     -fx-padding: 8 12;
 }
 
 .field-input:hover {
+    -fx-background-color: #ffffff;
     -fx-border-color: rgba(0, 135, 143, 0.5);
+    -fx-prompt-text-fill: #789196;
+}
+
+.field-input:focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #00878f;
+    -fx-effect: dropshadow(gaussian, rgba(0, 135, 143, 0.18), 7, 0, 0, 0);
 }
 
 .field-input.error,

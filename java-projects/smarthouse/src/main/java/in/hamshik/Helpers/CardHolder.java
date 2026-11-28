@@ -36,8 +36,8 @@ public class CardHolder {
         // 2. Property Listener: react whenever numericValue changes to update progress
         this.numericValue.addListener((obs, oldVal, newVal) -> {
             double val = newVal.doubleValue();
-            int min = info.range().from();
-            int max = info.range().to();
+            double min = info.range().from();
+            double max = info.range().to();
             double progress = 0.0;
             if (max > min) {
                 progress = Math.max(0.0, Math.min(1.0, (val - min) / (double) (max - min)));

@@ -31,7 +31,7 @@ public class CardManager {
     private final List<CardShowerCtrl> cardControllers = new ArrayList<>();
     private final Map<String, JsonElement> cachedValues = new HashMap<>();
 
-    public record Range(int from, int to) {}
+    public record Range(double from, double to) {}
     public record DeviceInfo(String sensorName, Variable var, Range range, EspDevice device){}
     public record RemovedCardEntry(DeviceInfo info, double layoutX, double layoutY) {}
 

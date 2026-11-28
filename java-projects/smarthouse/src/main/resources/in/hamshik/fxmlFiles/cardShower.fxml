@@ -4,14 +4,13 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ProgressIndicator?>
-<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Slider?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="cardRoot" prefHeight="176.0" prefWidth="362.0" spacing="14.0" styleClass="card" xmlns="http://javafx.com/javafx/25.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="in.hamshik.Controller.CardCtrl.CardShowerCtrl">
+<VBox fx:id="cardRoot" prefHeight="176.0" prefWidth="362.0" spacing="14.0" styleClass="card, variable-card" xmlns="http://javafx.com/javafx/25.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="in.hamshik.Controller.CardCtrl.CardShowerCtrl">
    <children>
       <!-- ===== Header ===== -->
       <HBox alignment="CENTER_LEFT" spacing="12.0">
@@ -36,25 +35,22 @@
          <children>
             <StackPane maxHeight="72.0" maxWidth="72.0" minHeight="72.0" minWidth="72.0" prefHeight="72.0" prefWidth="72.0">
                <children>
-                  <!-- Shown for numeric types (INT / FLOAT / STRING) -->
-                  <ProgressIndicator fx:id="percentageIndicator" managed="false" maxHeight="72.0" maxWidth="72.0" minHeight="72.0" minWidth="72.0" prefHeight="72.0" prefWidth="72.0" progress="0.0" style="-fx-progress-color: #00A9A5;" visible="false" />
-                  <Label fx:id="percentageLabel" managed="false" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102027;" text="0%" visible="false" />
                   <!-- Shown only for BOOL type -->
                   <ToggleButton fx:id="toggleBtn" managed="false" onAction="#handleToggle" styleClass="bool-toggle" text="OFF" visible="false" />
                </children>
             </StackPane>
             <VBox alignment="CENTER_LEFT" spacing="6.0">
                <children>
-                  <Label fx:id="readingLabel" prefHeight="14.0" prefWidth="105.0" styleClass="field-label" text="Current value" />
-                  <Label fx:id="valueLabel" styleClass="card-heading" text="--" />
+                  <Label fx:id="readingLabel" styleClass="field-label, reading-caption" text="Current value" />
+                  <Label fx:id="valueLabel" styleClass="card-heading, reading-value" text="--" />
+                  <Slider fx:id="valueSlider" managed="false" onMouseReleased="#handleSliderCommit" onKeyReleased="#handleSliderCommit" prefWidth="210.0" styleClass="value-slider" showTickLabels="false" showTickMarks="false" visible="false" />
                </children>
             </VBox>
-            <TextField fx:id="setterField" managed="false" onKeyPressed="#atEnter" prefHeight="24.0" prefWidth="128.0" styleClass="field-input" visible="false" />
          </children>
       </HBox>
 
       <!-- ===== Access / Permissions ===== -->
-      <Label fx:id="permissionLabel" styleClass="card-subheading" text="ACCESS  Read &amp; Write" />
+      <Label fx:id="permissionLabel" styleClass="card-subheading, access-label" text="ACCESS  Read &amp; Write" />
    </children>
    <padding>
       <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />

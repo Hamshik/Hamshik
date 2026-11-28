@@ -1,0 +1,8 @@
+import "cloudVars.sa"
+
+fn setup() {
+    var ls = ["Welcome", "to", "Our", "SmartHouse"];
+    
+    for i in ls:
+        printf(i, " ");
+}

@@ -1,6 +1,0 @@
-import "cloudVars.sa"
-
-fn setup() {
-    while true:
-        printf("val of temp: ", @temperature, "\n");
-}

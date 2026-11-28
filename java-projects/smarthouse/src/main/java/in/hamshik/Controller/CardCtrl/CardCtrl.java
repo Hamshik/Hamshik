@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 import in.hamshik.Helpers.DragHelper;
 import in.hamshik.Helpers.FXMLPipeline;
 import in.hamshik.Helpers.CardManager.*;
-import in.hamshik.Helpers.VarHelpers.Variable;
+import in.hamshik.Helpers.VarHelpers.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -36,7 +36,7 @@ public class CardCtrl {
     @FXML
     private TextField sensorField;
     @FXML
-    private TextField varNameField, rangeFrom, rangeTo;
+    private TextField varNameField;
     @FXML
     private Button typeInfoLabel, permissionInfoLabel;
     @FXML
@@ -134,8 +134,6 @@ public class CardCtrl {
         DeviceInfo info = card.getInfo();
         sensorField.setText(info.sensorName());
         varNameField.setText(info.var().name());
-        rangeFrom.setText(String.valueOf(info.range().from()));
-        rangeTo.setText(String.valueOf(info.range().to()));
 
         // Re-resolve variable metadata from ESP list
         resolveVariableByName(info.var().name());
@@ -148,11 +146,9 @@ public class CardCtrl {
 
     public void resetToNew() {
         this.currentEditingCard = null;
-        FXMLPipeline.showError(null, false, errLabel, varNameField, rangeFrom, rangeTo, sensorField);
+        FXMLPipeline.showError(null, false, errLabel, varNameField, sensorField);
         sensorField.clear();
         varNameField.clear();
-        rangeFrom.clear();
-        rangeTo.clear();
         clearVariableInfo();
         if (cardTitleLabel != null)
             cardTitleLabel.setText("New Variable");
@@ -172,17 +168,13 @@ public class CardCtrl {
 
     @FXML
     private void handleSave(ActionEvent e) {
-        FXMLPipeline.showError(null, false, errLabel, sensorField, varNameField, rangeFrom, rangeTo);
+        FXMLPipeline.showError(null, false, errLabel, sensorField, varNameField);
 
         String sensorName = sensorField.getText().trim();
         String variableName = varNameField.getText().trim();
-        String rangeFromVal = rangeFrom.getText().trim();
-        String rangeToVal = rangeTo.getText().trim();
-
-        if (sensorName.isEmpty() || variableName.isEmpty() || rangeFromVal.isEmpty() || rangeToVal.isEmpty()) {
+        if (sensorName.isEmpty() || variableName.isEmpty()) {
             FXMLPipeline.showError("Complete all required fields.", true, errLabel,
-                    sensorName.isEmpty() ? sensorField : null, variableName.isEmpty() ? varNameField : null,
-                    rangeFromVal.isEmpty() ? rangeFrom : null, rangeToVal.isEmpty() ? rangeTo : null);
+                    sensorName.isEmpty() ? sensorField : null, variableName.isEmpty() ? varNameField : null);
             return;
         }
 
@@ -194,23 +186,18 @@ public class CardCtrl {
             return;
         }
 
-        final int from;
-        try {
-            from = Integer.parseInt(rangeFromVal);
-        } catch (NumberFormatException ex) {
-            FXMLPipeline.showError("Minimum range value must be a whole number.", true, errLabel, rangeFrom);
+        var selected = variableData.get(selectedVariable);
+        boolean numeric = selected.type() == Type.INT || selected.type() == Type.FLOAT;
+        if (numeric && !selected.hasRange()) {
+            FXMLPipeline.showError("The ESP32 has not provided a valid range for this variable.", true,
+                    errLabel, varNameField);
             return;
         }
 
-        final int to;
-        try {
-            to = Integer.parseInt(rangeToVal);
-        } catch (NumberFormatException ex) {
-            FXMLPipeline.showError("Maximum range value must be a whole number.", true, errLabel, rangeTo);
-            return;
-        }
-
-        DeviceInfo newInfo = new DeviceInfo(sensorName, variableData.get(selectedVariable), new Range(from, to),
+        Range range = numeric
+                ? new Range(selected.rangeMin(), selected.rangeMax())
+                : new Range(0.0, 1.0);
+        DeviceInfo newInfo = new DeviceInfo(sensorName, selected, range,
                 FXMLPipeline.deviceMngCtrl.activeDevice);
 
         var cardMg = FXMLPipeline.dashCtrl.cardManager;
